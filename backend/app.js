@@ -15,7 +15,6 @@ const { isLoggedIn } = require("./middleware/loggedin");
 const login = require("./authentication/login");
 const signin = require("./authentication/signin");
 const logout = require("./authentication/logout");
-const profile = require("./profile/profile");
 
 const { connectDB } = require("./connection");
 const Product = require("./models/Product");
@@ -79,7 +78,6 @@ app.use((req, res, next) => {
 app.use(login);
 app.use(signin);
 app.use(logout);
-app.use(profile);
 
 function asyncWrap(fn) {
     return function (req, res, next) {
