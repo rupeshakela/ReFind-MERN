@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { useParams } from "../router";
+import Navbar from "../components/Navbar";
+import { API_BASE_URL } from "../config";
+
+export function Edit() {
+  const [product, setProduct] = useState(null);
+  const [error, setError] = useState("");
+  const { id } = useParams();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadProduct() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/prds/${id}`, {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        if (!data.isOwner) throw new Error("You are not authorized to edit this product.");
+        setProduct(data);
+      } catch (err) {
+        if (err.name !== "AbortError") setError(err.message || "Unable to load product.");
+      }
+    }
+    loadProduct();
+    return () => controller.abort();
+  }, [id]);
+
+
+
+  if (error && !product) return <><Navbar /><p className="page-error">{error}</p></>;
+  if (!product) return <><Navbar /><p className="page-message">Loading product...</p></>;
+
+
+  return (
+    <>
+      <Navbar />
+      <h3 className="page-title">Edit Product</h3>
+      <form
+        action={`${API_BASE_URL}/prds/${id}/edit?_method=PATCH`}
+        method="POST"
+        encType="multipart/form-data"
+        className="edit needs-validation"
+      >
+        <img src={product.image} alt="Current product" />
+        <div className="col-12">
+          <label htmlFor="image" className="form-label">Product Image</label>
+          <input type="file" className="form-control" id="image" name="image" accept="image/*"/>
+          <div className="invalid-feedback">Please select a product image.</div>
+        </div>
+        <div className="form-group">
+          <label htmlFor="description" className="form-label">Description</label>
+          <textarea className="form-control" id="description" rows="3" name="description" defaultValue={product.description} maxLength={50} required />
+        </div>
+        <div className="form-group">
+          <label htmlFor="price" className="form-label">Price (₹)</label>
+          <input type="number" className="form-control" id="price" name="price" step="0.01" min="0.01" defaultValue={product.price} required />
+        </div>
+        <div className="form-group">
+          <label htmlFor="seller_name" className="form-label">Seller Name</label>
+          <input type="text" className="form-control" id="seller_name" name="seller_name" defaultValue={product.seller_name} required />
+        </div>
+        <div className="form-group">
+          <label htmlFor="category" className="form-label">Category</label>
+          <select className="form-select" id="category" name="category" defaultValue={product.category} required>
+            <option value="games">Games</option>
+            <option value="shoes">Shoes</option>
+            <option value="jacket">Jackets</option>
+            <option value="accessories">Accessories</option>
+            <option value="bag">Bags</option>
+          </select>
+        </div>
+        {error && <p className="page-error">{error}</p>}
+        <button className="btn btn-primary" type="submit">Update</button>
+      </form>
+    </>
+  );
+}

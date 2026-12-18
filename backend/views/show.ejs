@@ -1,0 +1,28 @@
+<%-include("includes/head.ejs")%>
+<%-include("includes/navbar.ejs")%>
+<h3 style="text-align: center; margin-top: 10px;">See In Details</h3>
+<div class="detail">
+    <img src="<%=product.image%>"
+    alt="image" style="margin-top: 10px; border-radius: 20px;">
+    <div class="details_info">
+        <p><strong>About Product: </strong><%=product.description%></p>
+        <p><strong>Price: ₹</strong><%= product.price %></p>
+        <p><strong>Seller Name: </strong><%=product.seller_name%></p>
+    </div>
+</div>
+<%if(currentUser && String(currentUser._id)===String(product.user_id)){%>
+<div class="change">
+    <a href="/prds/<%=product.id%>/edit">
+        <button type="submit" class="btn btn-primary">Edit</button>
+    </a>
+    <form action="/prds/<%=product.id%>?_method=DELETE" method="post">
+        <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+</div>
+<%}else{%>
+    <div id="buy">
+        <a href="/buy">
+            <button class="btn btn-success">Buy Now</button>
+        </a>
+    </div>
+<%}%>

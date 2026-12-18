@@ -1,0 +1,13 @@
+<%-include("includes/head.ejs")%>
+<%-include("includes/navbar.ejs")%>
+<h3 style="text-align: center; margin-top: 20px;">User Profile</h3>
+
+<div id="profile">
+    <p><strong>Username:</strong> <%=userInfo.username%></p>
+    <p><strong>Email:</strong> <%=userInfo.email%></p>
+    <div class="change">
+        <a href="/prds/<%=userInfo.id%>/edit">
+            <button type="submit" class="btn btn-primary">Edit</button>
+        </a>
+    </div>
+</div>
