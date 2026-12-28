@@ -28,6 +28,39 @@ export function Show() {
     }
   }
 
+  // async function handleBuy() {
+  //   setBuying(true);
+  //   setError("");
+
+  //   try {
+  //     const response = await fetch(`${API_BASE_URL}/pay/${id}`, {
+  //       method: "POST",
+  //       credentials: "include",
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.message || "Unable to create payment order");
+  //     }
+
+  //     console.log("Razorpay Order:", data);
+  //     alert("Payment order created successfully!");
+  //   } catch (err) {
+  //     setError(err.message || "Payment failed");
+  //   } finally {
+  //     setBuying(false);
+  //   }
+  // }
+  
+
+  function handleBuy() {
+    alert(
+      "Payment is temporarily unavailable because the Razorpay Key ID and Key Secret have not been configured by the project owner. Therefore, the payment process cannot proceed."
+    );
+  } 
+
+
   useEffect(() => {
     const controller = new AbortController();
     async function loadProduct() {
@@ -75,7 +108,14 @@ export function Show() {
           </button>
         </div>
       ) : (
-        <div id="buy"><Link to="/buy"><button className="btn btn-success">Buy Now</button></Link></div>
+        <div id="buy">
+          {/* <button className="btn btn-success" onClick={handleBuy} disabled={buying}>
+            {buying?"Processing...":"Buy Now"}
+          </button> */}
+          <button className="btn btn-success" onClick=        {handleBuy}>
+              Buy Now
+          </button>
+        </div>
       )}
     </>
   );

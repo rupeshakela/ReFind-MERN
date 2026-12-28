@@ -7,6 +7,7 @@ const upload = require("./config/multer");
 const cloudinary = require("./config/cloudinary");
 const { Readable } = require("stream");
 
+
 const ExpressError = require("./ExpressError");
 const methodOverride = require("method-override");
 const { schema, idSchema } = require("./schema");
@@ -16,6 +17,7 @@ const login = require("./authentication/login");
 const signin = require("./authentication/signin");
 const logout = require("./authentication/logout");
 const crud=require("./routes/crud");
+const paymentRoutes=require("./routes/payment");
 
 const { connectDB } = require("./connection");
 const Product = require("./models/Product");
@@ -80,6 +82,7 @@ app.use(login);
 app.use(signin);
 app.use(logout);
 app.use(crud);
+app.use(paymentRoutes);
 
 console.log("NODE_ENV:", process.env.NODE_ENV);
 console.log("isProduction:", isProduction);
