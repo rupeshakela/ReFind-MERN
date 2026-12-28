@@ -49,8 +49,7 @@ VITE_API_URL=http://localhost:8080
 Then restart Vite after changing `.env`.
 
 ## Important
-- Product listing, details, create, edit, delete, signup, login, logout, and basic profile API responses use JSON.
+- Product listing, details, create, edit, delete, signup, login, logout, and current user API responses use JSON.
 - Product image uploads require valid Cloudinary credentials.
-- Profile update supports username and email only.
 - A payment/checkout system is not included.
 - This ZIP intentionally excludes `.env`, `.git`, and `node_modules`.

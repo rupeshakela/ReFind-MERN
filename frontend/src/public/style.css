@@ -76,7 +76,7 @@ body{
         border: none;
         background-color: rgb(218, 208, 208);
         height: 30px;
-        width: 110px;
+        width: 120px;
         border-radius: 20px;
     }
     margin-left: 15%;
@@ -85,7 +85,7 @@ body{
 /* Product section */
 
 .product-card{
-    height: 310px;
+    height: 250px;
     width: 250px;
     overflow: hidden;
     img{
@@ -207,18 +207,6 @@ body{
     margin-top:4%;
 }
 
-.signin_form{
-    height: 350px;
-    width: 600px;
-    box-shadow: 5px 5px 20px rgb(190, 178, 178);
-    border-radius: 10px;
-    padding: 10px;
-    button{
-        margin-left: 45%;
-        margin-top: 20px;
-    }
-    margin: 5% 0% 0% 30%;
-}
 
 
 /* =================================
@@ -388,7 +376,7 @@ img {
 .category-button { border: 0; background: rgb(218, 208, 208); min-height: 34px; min-width: 88px; padding: 6px 14px; border-radius: 20px; cursor: pointer; }
 .category-button:hover { background: rgb(220, 82, 31); color: #fff; }
 .product-link { text-decoration: none; color: inherit; }
-.product-card { height: 400px; width: 250px; overflow: hidden; border-radius: 10px; background: rgb(238, 235, 229); }
+.product-card { height: 310px; width: 250px; overflow: hidden; border-radius: 10px; background: rgb(238, 235, 229); }
 .product-card img { height: 200px; width: 100%; border-radius: 10px; object-fit: cover; transition: transform .3s ease; }
 .product-card img:hover { transform: scale(1.04); }
 .icard { text-align: center; padding: 10px; }

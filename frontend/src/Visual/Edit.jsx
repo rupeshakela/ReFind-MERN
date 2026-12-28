@@ -1,12 +1,35 @@
 import { useEffect, useState } from "react";
-import { useParams } from "../router";
+import { useNavigate, useParams } from "../router";
 import Navbar from "../components/Navbar";
 import { API_BASE_URL } from "../config";
+import { errorMessage } from "../api";
+import { CATEGORIES } from "../categories";
 
 export function Edit() {
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/prds/${id}/edit`, {
+        method: "PATCH",
+        body: new FormData(event.currentTarget),
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(await errorMessage(response, "Product update nahi ho paaya."));
+      navigate("/prds");
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -16,7 +39,7 @@ export function Edit() {
           credentials: "include",
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new Error(await errorMessage(response, "Unable to load product."));
         const data = await response.json();
         if (!data.isOwner) throw new Error("You are not authorized to edit this product.");
         setProduct(data);
@@ -39,9 +62,7 @@ export function Edit() {
       <Navbar />
       <h3 className="page-title">Edit Product</h3>
       <form
-        action={`${API_BASE_URL}/prds/${id}/edit?_method=PATCH`}
-        method="POST"
-        encType="multipart/form-data"
+        onSubmit={handleSubmit}
         className="edit needs-validation"
       >
         <img src={product.image} alt="Current product" />
@@ -59,21 +80,14 @@ export function Edit() {
           <input type="number" className="form-control" id="price" name="price" step="0.01" min="0.01" defaultValue={product.price} required />
         </div>
         <div className="form-group">
-          <label htmlFor="seller_name" className="form-label">Seller Name</label>
-          <input type="text" className="form-control" id="seller_name" name="seller_name" defaultValue={product.seller_name} required />
-        </div>
-        <div className="form-group">
           <label htmlFor="category" className="form-label">Category</label>
           <select className="form-select" id="category" name="category" defaultValue={product.category} required>
-            <option value="games">Games</option>
-            <option value="shoes">Shoes</option>
-            <option value="jacket">Jackets</option>
-            <option value="accessories">Accessories</option>
-            <option value="bag">Bags</option>
+            {!CATEGORIES.some((c) => c.value === product.category) && <option value={product.category}>{product.category}</option>}
+            {CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
         {error && <p className="page-error">{error}</p>}
-        <button className="btn btn-primary" type="submit">Update</button>
+        <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Updating..." : "Update"}</button>
       </form>
     </>
   );

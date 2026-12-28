@@ -102,12 +102,13 @@ The following endpoints represent the main backend operations.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/signup` | Register a new user |
+| POST | `/signin` | Register a new user |
 | POST | `/login` | Authenticate a user |
-| POST | `/logout` | Log out the current user |
+| GET | `/logout` | Log out the current user |
+| GET | `/auth/me` | Get the logged-in user |
 | GET | `/prds` | Retrieve all products |
 | GET | `/prds/:id` | Retrieve a specific product |
-| POST | `/prds` | Create a product listing |
+| POST | `/prds/new` | Create a product listing |
 | PATCH | `/prds/:id/edit` | Update a product |
 | DELETE | `/prds/:id` | Delete a product |
 

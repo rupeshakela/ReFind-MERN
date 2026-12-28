@@ -3,6 +3,7 @@ import { Link, useNavigate } from "../router";
 import Navbar from "../components/Navbar";
 import Category from "../components/category";
 import { API_BASE_URL } from "../config";
+import { errorMessage } from "../api";
 
 export function Login() {
   const [error, setError] = useState("");
@@ -22,7 +23,7 @@ export function Login() {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         credentials: "include",
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error(await errorMessage(response, "Login failed. Please check your details."));
       localStorage.setItem("refind_logged_in", "true");
       navigate("/");
     } catch (err) {
@@ -45,7 +46,7 @@ export function Login() {
           </div>
           <div className="mb-3">
             <label htmlFor="password" className="form-label">Password</label>
-            <input type="password" className="form-control" id="password" name="password" required />
+            <input type="password" className="form-control" id="password" name="password" minLength="8" maxLength="72" required />
           </div>
           {error && <p className="page-error" role="alert">{error}</p>}
           <button type="submit" className="btn btn-success" disabled={loading}>

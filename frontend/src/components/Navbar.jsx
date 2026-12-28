@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "../router";
 import { API_BASE_URL } from "../config";
 
@@ -7,6 +7,19 @@ function Navbar() {
   const [logoutError, setLogoutError] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem("refind_logged_in") === "true");
   const navigate = useNavigate();
+
+  // Session expire ho gaya ho to navbar bhi sahi state dikhaye
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/auth/me`, { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (data.authenticated) localStorage.setItem("refind_logged_in", "true");
+        else localStorage.removeItem("refind_logged_in");
+        setIsLoggedIn(data.authenticated);
+      })
+      .catch(() => {});
+  }, []);
 
   function handleSearch(event) {
     event.preventDefault();
@@ -54,13 +67,6 @@ function Navbar() {
         <div className="nav-right">
           <Link to="/prds/new">
             <button type="button" className="r1">+ Sell an Item</button>
-          </Link>
-          <Link to="/profile" aria-label="Profile">
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/3682/3682281.png"
-              alt="Profile"
-              className="profile-icon"
-            />
           </Link>
           {isLoggedIn ? (
             <button type="button" className="logout-link" onClick={handleLogout}>Logout</button>

@@ -23,6 +23,8 @@ function connectDB() {
             .connect(MONGODB_URI)
             .then((m) => {
                 console.log("MongoDB connection successful");
+                console.log("MongoDB connected to:", m.connection.host);
+                console.log("Database name:", m.connection.name);
                 return m;
             })
             .catch((err) => {

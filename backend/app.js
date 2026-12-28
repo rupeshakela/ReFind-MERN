@@ -81,6 +81,9 @@ app.use(signin);
 app.use(logout);
 app.use(crud);
 
+console.log("NODE_ENV:", process.env.NODE_ENV);
+console.log("isProduction:", isProduction);
+
 app.get("/", (req, res) => res.json({ message: "ReFind API is running" }));
 
 app.get("/auth/me", (req, res) => {

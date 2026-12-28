@@ -1,12 +1,32 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "../router";
+import { Link, useNavigate, useParams } from "../router";
 import Navbar from "../components/Navbar";
 import { API_BASE_URL } from "../config";
+import { errorMessage } from "../api";
 
 export function Show() {
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this product?")) return;
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/prds/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(await errorMessage(response, "Product delete nahi ho paaya."));
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -16,7 +36,7 @@ export function Show() {
           credentials: "include",
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new Error(await errorMessage(response, "Unable to load product."));
         setProduct(await response.json());
       } catch (err) {
         if (err.name !== "AbortError") setError(err.message || "Unable to load product.");
@@ -47,12 +67,12 @@ export function Show() {
       {error && <p className="page-error">{error}</p>}
       {product.isOwner ? (
         <div className="change">
-          <a href={`http://localhost:5173/prds/${product._id}/edit`}>
-            <button className="btn btn-primary">Edit</button>
-          </a>
-          <form action={`http://localhost:8080/prds/${id}?_method=DELETE`} method="POST">
-            <button className="btn btn-danger" type="submit">Delete</button>
-          </form>
+          <Link to={`/prds/${product._id}/edit`}>
+            <button type="button" className="btn btn-primary">Edit</button>
+          </Link>
+          <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Deleting..." : "Delete"}
+          </button>
         </div>
       ) : (
         <div id="buy"><Link to="/buy"><button className="btn btn-success">Buy Now</button></Link></div>

@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar";
 import Category from "../components/category";
 import { useFormValidation } from "../components/formValidate.jsx";
 import { API_BASE_URL } from "../config";
+import { errorMessage } from "../api";
+import { CATEGORIES } from "../categories";
 
 export function New() {
   const validation = useFormValidation();
@@ -26,11 +28,10 @@ export function New() {
         credentials: "include",
       });
       if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message || "Product add nahi ho paaya. Login required ho sakta hai.");
+        throw new Error(await errorMessage(response, "Product add nahi ho paaya."));
       }
       const result = await response.json();
-      navigate(result.product?._id ? `/prds/${result.product._id}` : "/");
+      navigate("/prds");
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
@@ -63,11 +64,7 @@ export function New() {
           <label htmlFor="category" className="form-label">Product Category</label>
           <select className="form-select" id="category" name="category" defaultValue="" required>
             <option value="" disabled>Select Category</option>
-            <option value="games">Games</option>
-            <option value="shoes">Shoes</option>
-            <option value="jacket">Jackets</option>
-            <option value="accessories">Accessories</option>
-            <option value="bag">Bags</option>
+            {CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </select>
           <div className="invalid-feedback">Please select a category.</div>
         </div>

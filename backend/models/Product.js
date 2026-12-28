@@ -15,3 +15,4 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ category: 1 });
 
 module.exports = mongoose.model("Product", productSchema);
+console.log("Product collection:", mongoose.model("Product").collection.name);

@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 const {isLoggedIn}=require("../middleware/loggedin");
 const upload = require("../config/multer");
@@ -47,21 +48,28 @@ router.post("/prds/new", isLoggedIn, upload.single("image"), asyncWrap(async (re
         seller_name: req.user.username,
         user_id: req.user._id
     });
-    res.redirect("http://localhost:8080/prds");
-
-    // res.status(201).json({ message: "Product added successfully", product: newProduct });
+    res.status(201).json({ message: "Product added successfully", product: newProduct });
 }));
 
 
 //See in details
+// See in details
 router.get("/prds/:id", asyncWrap(async (req, res) => {
+
     const { error, value } = idSchema.validate({ id: req.params.id });
-    if (error) return res.status(400).json({ message: error.message });
+
+    if (error) {
+        return res.status(400).json({ message: error.message });
+    }
 
     const product = await Product.findById(value.id);
-    if (!product) return res.status(404).json({ message: "Product not found" });
+
+    if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+    }
 
     const isOwner = Boolean(req.user && product.user_id.equals(req.user._id));
+
     res.json({ ...product.toObject(), isOwner });
 }));
 
@@ -102,7 +110,7 @@ router.patch("/prds/:id/edit", isLoggedIn, upload.single("image"),  asyncWrap(as
     });
 
     await product.save();
-    res.redirect("http://localhost:5173/");
+    res.json({ message: "Product updated successfully", product });
 }));
 
 
@@ -118,7 +126,7 @@ router.delete("/prds/:id", isLoggedIn, asyncWrap(async (req, res) => {
     }
 
     await Product.findByIdAndDelete(value.id);
-    res.redirect("http://localhost:5173/");
+    res.json({ message: "Product deleted successfully" });
 }));
 
 router.use((err, req, res, next) => {
