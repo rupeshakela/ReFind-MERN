@@ -2,21 +2,34 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "../router";
 import { API_BASE_URL } from "../config";
 
+const PUBLIC_PAGES = ["/login", "/signin"];
+const isPublicPage = () => PUBLIC_PAGES.includes(window.location.pathname);
+
 function Navbar() {
   const [search, setSearch] = useState("");
   const [logoutError, setLogoutError] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem("refind_logged_in") === "true");
   const navigate = useNavigate();
 
-  // Session expire ho gaya ho to navbar bhi sahi state dikhaye
+  // Login nahi hai to /login par bhejo
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("refind_logged_in") === "true";
+    if (!loggedIn && !isPublicPage()) navigate("/login");
+  });
+
+  // Session expire ho gaya ho to bhi /login par bhejo
   useEffect(() => {
     fetch(`${API_BASE_URL}/auth/me`, { credentials: "include" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (!data) return;
-        if (data.authenticated) localStorage.setItem("refind_logged_in", "true");
-        else localStorage.removeItem("refind_logged_in");
         setIsLoggedIn(data.authenticated);
+        if (data.authenticated) {
+          localStorage.setItem("refind_logged_in", "true");
+        } else {
+          localStorage.removeItem("refind_logged_in");
+          if (!isPublicPage()) navigate("/login");
+        }
       })
       .catch(() => {});
   }, []);
@@ -37,7 +50,7 @@ function Navbar() {
       if (!response.ok) throw new Error("Logout failed. Please try again.");
       localStorage.removeItem("refind_logged_in");
       setIsLoggedIn(false);
-      navigate("/");
+      navigate("/login");
     } catch (error) {
       setLogoutError(error.message || "Unable to logout.");
     }
