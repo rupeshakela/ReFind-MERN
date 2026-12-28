@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "../router";
 import Navbar from "../components/Navbar";
 import { API_BASE_URL } from "../config";
 import { errorMessage } from "../api";
+import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 export function Show() {
   const [product, setProduct] = useState(null);
@@ -98,6 +100,53 @@ export function Show() {
         </div>
       </main>
       {error && <p className="page-error">{error}</p>}
+      {product.location &&
+            Number.isFinite(product.location.latitude) &&
+            Number.isFinite(product.location.longitude) ? (
+            <section style={{ margin: "20px auto", maxWidth: "900px", padding: "0 16px" }}>
+              <h3>Seller's Approximate Location</h3>
+              <MapContainer
+                center={[
+                  Number(product.location.latitude.toFixed(2)),
+                  Number(product.location.longitude.toFixed(2))
+                ]}
+                zoom={12}
+                scrollWheelZoom={false}
+                style={{ height: "350px", width: "100%" }}
+              >
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+
+                <Marker
+                  position={[
+                    Number(product.location.latitude.toFixed(2)),
+                    Number(product.location.longitude.toFixed(2))
+                  ]}
+                >
+                  <Popup>Approximate seller area</Popup>
+                </Marker>
+                {product.deliveryAvailable && product.deliveryRadius > 0 && (
+                  <Circle
+                    center={[
+                      Number(product.location.latitude.toFixed(2)),
+                      Number(product.location.longitude.toFixed(2))
+                    ]}
+                    radius={product.deliveryRadius * 1000}
+                    pathOptions={{
+                      color: "blue",
+                      fillColor: "blue",
+                      fillOpacity: 0.15
+                    }}
+                  />
+                )}
+              </MapContainer>
+            </section>
+          ) : (
+            <p>Location not available for this product.</p>
+          )
+      }
       {product.isOwner ? (
         <div className="change">
           <Link to={`/prds/${product._id}/edit`}>

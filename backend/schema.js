@@ -5,6 +5,11 @@ const schema = Joi.object({
     description: Joi.string().trim().required(),
     price: Joi.number().positive().precision(2).required(),
     category:Joi.string().required(),
+    latitude: Joi.number().min(-90).max(90).optional(),
+    longitude: Joi.number().min(-180).max(180).optional(),
+    pickupAvailable: Joi.boolean().truthy("true").falsy("false"),
+    deliveryAvailable: Joi.boolean().truthy("true").falsy("false"),
+    deliveryRadius: Joi.number().min(0),
     seller_name: Joi.string().trim()
 });
 

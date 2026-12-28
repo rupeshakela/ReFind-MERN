@@ -81,6 +81,50 @@ export function Edit() {
         </div>
         <div className="form-group">
           <label htmlFor="category" className="form-label">Category</label>
+          <div className="form-group">
+            <label htmlFor="pickupAvailable" className="form-label">
+              Pickup Available?
+            </label>
+            <select
+              className="form-select"
+              id="pickupAvailable"
+              name="pickupAvailable"
+              defaultValue={String(product.pickupAvailable ?? true)}
+            >
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="deliveryAvailable" className="form-label">
+              Seller Delivery Available?
+            </label>
+            <select
+              className="form-select"
+              id="deliveryAvailable"
+              name="deliveryAvailable"
+              defaultValue={String(product.deliveryAvailable ?? false)}
+            >
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="deliveryRadius" className="form-label">
+              Delivery Distance (KM)
+            </label>
+            <input
+              type="number"
+              className="form-control"
+              id="deliveryRadius"
+              name="deliveryRadius"
+              min="0"
+              step="1"
+              defaultValue={product.deliveryRadius ?? 0}
+            />
+          </div>
           <select className="form-select" id="category" name="category" defaultValue={product.category} required>
             {!CATEGORIES.some((c) => c.value === product.category) && <option value={product.category}>{product.category}</option>}
             {CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}

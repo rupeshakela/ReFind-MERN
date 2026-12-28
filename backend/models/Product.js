@@ -7,7 +7,31 @@ const productSchema = new mongoose.Schema(
         price: { type: Number, required: true, min: 0.01 },
         seller_name: { type: String, required: true, trim: true },
         category: { type: String, required: true, trim: true },
-        user_id: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
+        user_id: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        location: {
+            latitude: {
+                type: Number,
+                required: true
+            },
+            longitude: {
+                type: Number,
+                required: true
+            }
+        },
+        pickupAvailable: {
+            type: Boolean,
+            default: true
+        },
+
+        deliveryAvailable: {
+            type: Boolean,
+            default: false
+        },
+
+        deliveryRadius: {
+            type: Number,
+            default: 0
+        }
     },
     { timestamps: true }
 );

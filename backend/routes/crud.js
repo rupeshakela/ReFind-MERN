@@ -30,6 +30,32 @@ router.get("/prds", asyncWrap(async (req, res) => {
 router.post("/prds/new", isLoggedIn, upload.single("image"), asyncWrap(async (req, res) => {
     const { error, value } = schema.validate(req.body);
     if (error) return res.status(400).json({ message: error.message });
+    const latitude = Number(req.body.latitude);
+    const longitude = Number(req.body.longitude);
+    const pickupAvailable = req.body.pickupAvailable === "true";
+    const deliveryAvailable = req.body.deliveryAvailable === "true";
+    const deliveryRadius = Number(req.body.deliveryRadius);
+
+
+
+    if (!Number.isFinite(deliveryRadius) || deliveryRadius < 0) {
+        return res.status(400).json({
+            message: "Delivery distance must be a valid non-negative number."
+        });
+    }
+
+    if (deliveryAvailable && deliveryRadius <= 0) {
+        return res.status(400).json({
+            message: "Enter a delivery distance greater than 0."
+        });
+    }
+
+    if (!deliveryAvailable && deliveryRadius !== 0) {
+        return res.status(400).json({
+            message: "Delivery distance must be 0 when delivery is unavailable."
+        });
+    }
+
     if (!req.file) return res.status(400).json({ message: "Please upload an image" });
 
     const result = await new Promise((resolve, reject) => {
@@ -46,7 +72,14 @@ router.post("/prds/new", isLoggedIn, upload.single("image"), asyncWrap(async (re
         price: value.price,
         category: value.category,
         seller_name: req.user.username,
-        user_id: req.user._id
+        user_id: req.user._id,
+        location: {
+            latitude,
+            longitude
+        },
+        pickupAvailable,
+        deliveryAvailable,
+        deliveryRadius,
     });
     res.status(201).json({ message: "Product added successfully", product: newProduct });
 }));
@@ -77,6 +110,11 @@ router.get("/prds/:id", asyncWrap(async (req, res) => {
 router.patch("/prds/:id/edit", isLoggedIn, upload.single("image"),  asyncWrap(async (req, res) => {
     const { error, value } = schema.validate(req.body);
     const { error: idError, value: idValue } = idSchema.validate({ id: req.params.id });
+    const pickupAvailable = req.body.pickupAvailable === "true";
+    const deliveryAvailable = req.body.deliveryAvailable === "true";
+    const deliveryRadius = Number(req.body.deliveryRadius);
+
+
     if (error || idError) {
         return res.status(400).json({ message: error ? error.message : idError.message });
     }
@@ -101,12 +139,33 @@ router.patch("/prds/:id/edit", isLoggedIn, upload.single("image"),  asyncWrap(as
         imageUrl = result.secure_url;
     }
 
+    if (!Number.isFinite(deliveryRadius) || deliveryRadius < 0) {
+        return res.status(400).json({
+            message: "Delivery distance must be a valid non-negative number."
+        });
+    }
+
+    if (deliveryAvailable && deliveryRadius <= 0) {
+        return res.status(400).json({
+            message: "Enter a delivery distance greater than 0."
+        });
+    }
+
+    if (!deliveryAvailable && deliveryRadius !== 0) {
+        return res.status(400).json({
+            message: "Delivery distance must be 0 when delivery is unavailable."
+        });
+    }
+
     product.set({
-    image: imageUrl,
-    description: value.description,
-    price: value.price,
-    category: value.category,
-    seller_name: req.user.username
+        image: imageUrl,
+        description: value.description,
+        price: value.price,
+        category: value.category,
+        seller_name: req.user.username,
+        pickupAvailable,
+        deliveryAvailable,
+        deliveryRadius
     });
 
     await product.save();
